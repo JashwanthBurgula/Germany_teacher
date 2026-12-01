@@ -1,0 +1,16 @@
+{
+  "name": "German with Sana",
+  "short_name": "Sana German",
+  "description": "Zero-to-B2 interactive German learning with Sana — speak from lesson 1.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f5c64",
+  "icons": [
+    {
+      "src": "/images/sana-portrait.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
