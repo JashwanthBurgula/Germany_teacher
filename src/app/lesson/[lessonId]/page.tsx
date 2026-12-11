@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import React from "react";
 import { AppClientShell } from "@/components/AppClientShell";
+import { SanaAvatar } from "@/components/sana/SanaAvatar";
 import { LessonPlayer } from "@/components/lesson/LessonPlayer";
 import { LESSON_A1_S01_L01 } from "@/data/curriculum/a1-s01-l01";
 import { CURRICULUM_ROADMAP } from "@/data/curriculum/roadmap";
@@ -31,46 +32,64 @@ export default function LessonPage() {
         ).find((s) => s.id === stagePrefix);
 
         return (
-          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <p className="text-xs font-bold uppercase tracking-wide text-teal-700">
-              Curriculum Blueprint · {lessonId}
-            </p>
-            <h1 className="text-xl font-bold text-slate-900">
-              {matchingStage
-                ? `${matchingStage.level} Stage ${matchingStage.stageNumber}: ${matchingStage.title}`
-                : "Upcoming Lesson Module"}
-            </h1>
-            {matchingStage ? (
-              <div className="space-y-2 text-sm text-slate-700">
-                <p>
-                  <span className="font-semibold">Key language:</span>{" "}
-                  {matchingStage.keyLanguage}
-                </p>
-                <p>
-                  <span className="font-semibold">Speaking mission:</span>{" "}
-                  {matchingStage.speakingMission}
-                </p>
-              </div>
-            ) : null}
-            <p className="text-xs text-slate-500">
-              Lesson A1.S01.L01 (&quot;Hallo! Ich bin Sana&quot;) is fully built
-              and interactive as the reference vertical slice. Add new lessons
-              in <code>src/data/curriculum/</code> using the exact same{" "}
-              <code>LessonData</code> contract.
-            </p>
-            <div className="flex gap-3 pt-2">
-              <Link
-                href="/lesson/A1.S01.L01"
-                className="rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white"
-              >
-                Open Interactive Lesson A1.1.1
-              </Link>
+          <div className="mx-auto max-w-3xl space-y-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-900">
+                🔒 Unit Preview
+              </span>
               <Link
                 href="/"
-                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+                className="rounded-xl border border-stone-200 px-3.5 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-50"
               >
-                Back to Path Map
+                ← Back to Path
               </Link>
+            </div>
+
+            <div className="grid items-center gap-6 md:grid-cols-[180px_1fr]">
+              <SanaAvatar
+                size="sm"
+                state="pointing"
+                caption="Complete earlier units first so you build on a strong foundation!"
+              />
+
+              <div className="space-y-3">
+                <h1 className="text-2xl font-extrabold text-stone-900">
+                  {matchingStage
+                    ? `${matchingStage.level} Unit ${matchingStage.stageNumber}: ${matchingStage.title}`
+                    : "Upcoming Unit"}
+                </h1>
+                {matchingStage ? (
+                  <>
+                    <p className="text-sm text-stone-600">
+                      <strong className="text-stone-900">
+                        Topics covered ({matchingStage.lessonCount} lessons):
+                      </strong>{" "}
+                      {matchingStage.keyLanguage}
+                    </p>
+                    <p className="inline-flex items-center gap-2 rounded-xl bg-teal-50 px-3.5 py-2 text-xs font-bold text-[#0d5c63]">
+                      <span>🎯</span>
+                      <span>
+                        Final Speaking Mission: {matchingStage.speakingMission}
+                      </span>
+                    </p>
+                  </>
+                ) : null}
+
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <Link
+                    href="/lesson/A1.S01.L01"
+                    className="rounded-2xl border-b-4 border-[#083c41] bg-[#0d5c63] px-5 py-2.5 text-sm font-extrabold text-white hover:bg-[#09454a]"
+                  >
+                    Start Interactive Lesson 1 →
+                  </Link>
+                  <Link
+                    href="/"
+                    className="rounded-2xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-bold text-stone-700 hover:bg-stone-50"
+                  >
+                    View Full Path
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         );

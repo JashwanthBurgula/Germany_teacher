@@ -1,18 +1,66 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #faf9f5;
+  --foreground: #18181b;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family:
+    "Plus Jakarta Sans",
+    "Inter",
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     Roboto,
     sans-serif;
+}
+
+@keyframes sana-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes sana-breathe {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sana-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sana-blink 4.5s infinite;
+}
+
+.animate-sana-breathe {
+  animation: sana-breathe 3.6s ease-in-out infinite;
+}
+
+.animate-fade-up {
+  animation: fade-up 0.28s ease-out both;
 }

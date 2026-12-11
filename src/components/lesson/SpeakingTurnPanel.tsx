@@ -25,7 +25,11 @@ interface SpeakingTurnPanelProps {
   speechRate: number;
   quietMode: boolean;
   onSanaStateChange: (state: SanaAnimationState, viseme?: VisemeShape) => void;
-  onCompleteTurn: (result: { passed: boolean; score: number; markWeak: boolean }) => void;
+  onCompleteTurn: (result: {
+    passed: boolean;
+    score: number;
+    markWeak: boolean;
+  }) => void;
 }
 
 export function SpeakingTurnPanel({
@@ -152,74 +156,89 @@ export function SpeakingTurnPanel({
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
-            Attempt {attempt} of 3
+    <div className="space-y-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+      {/* Prompt card */}
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-teal-50/70 p-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-teal-800 shadow-2xs">
+              Try {attempt} of 3
+            </span>
+            <span className="text-xs font-medium text-stone-500">
+              Listen first, then speak in German
+            </span>
+          </div>
+          <p className="pt-1 text-xl font-extrabold text-stone-900">
+            {promptDe}
           </p>
-          <p className="mt-1 text-lg font-bold text-slate-900">{promptDe}</p>
-          <p className="text-sm text-slate-600">{promptEn}</p>
+          <p className="text-sm font-medium text-stone-600">{promptEn}</p>
         </div>
+
         <button
           type="button"
           onClick={() => playSanaLine(promptDe, "de")}
-          className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+          className="rounded-xl border border-teal-300 border-b-2 bg-white px-3.5 py-2 text-xs font-bold text-teal-900 shadow-2xs hover:bg-teal-50 active:translate-y-0.5"
         >
-          Hear Sana
+          🔊 Hear Sana
         </button>
       </div>
 
-      {/* Microphone controls */}
+      {/* Big Friendly Microphone CTA */}
       {!quietMode && speechSupported ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50/70 p-5">
           <button
             type="button"
             onClick={isListening ? stopMic : startMic}
-            className={`rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-xs transition ${
+            className={`flex items-center gap-2.5 rounded-2xl border-b-4 px-7 py-3.5 text-base font-extrabold text-white shadow-sm transition active:translate-y-0.5 ${
               isListening
-                ? "bg-rose-600 hover:bg-rose-700"
-                : "bg-teal-700 hover:bg-teal-800"
+                ? "animate-pulse border-rose-800 bg-rose-600 hover:bg-rose-700"
+                : "border-[#083c41] bg-[#0d5c63] hover:bg-[#09454a]"
             }`}
           >
-            {isListening ? "Stop Listening" : "Speak German Now"}
+            <span>{isListening ? "⏹️" : "🎙️"}</span>
+            <span>
+              {isListening ? "Tap to Finish Speaking" : "Tap & Speak German"}
+            </span>
           </button>
 
-          <div className="flex flex-1 items-center gap-2">
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200">
+          <div className="flex w-full max-w-xs items-center gap-2">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-stone-200">
               <div
-                className="h-full bg-emerald-500 transition-all duration-75"
+                className="h-full rounded-full bg-emerald-500 transition-all duration-75"
                 style={{ width: `${micLevel}%` }}
               />
             </div>
-            <span className="text-xs font-medium text-slate-500">
-              {isListening ? "Mic active" : "Ready"}
+            <span className="text-[11px] font-semibold text-stone-500">
+              {isListening ? "Hearing you…" : "Mic ready"}
             </span>
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
           {quietMode
-            ? "Quiet Mode is active — practise by typing below or defer speaking."
-            : "Live SpeechRecognition is unavailable in this browser — type your response below."}
+            ? "🤫 Quiet Mode is on — type your German answer below instead of speaking out loud."
+            : "Your browser doesn't support live mic speech recognition — type your German answer below to practise with Sana."}
         </div>
       )}
 
       {/* Typed practice / fallback */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
+        <label className="block text-xs font-semibold text-stone-500">
+          Prefer typing, or want to edit what Sana heard?
+        </label>
         <div className="flex gap-2">
           <input
             type="text"
             value={typedInput}
             onChange={(e) => setTypedInput(e.target.value)}
-            placeholder="Or type what you said in German…"
-            className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none"
+            placeholder="Type your German reply here…"
+            className="flex-1 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-900 focus:border-[#0d5c63] focus:outline-none"
           />
           <button
             type="button"
             onClick={() => handleEvaluate(typedInput, 0.85)}
             disabled={!typedInput.trim()}
-            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+            className="rounded-xl border-b-2 border-stone-950 bg-stone-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-stone-900 disabled:opacity-40"
           >
             Check
           </button>
@@ -228,45 +247,48 @@ export function SpeakingTurnPanel({
       </div>
 
       {statusNote ? (
-        <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-900">
-          {statusNote} (Does not count against your attempts.)
+        <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-900">
+          ℹ️ {statusNote} (This doesn&apos;t count as a mistake.)
         </div>
       ) : null}
 
       {evaluation ? (
         <div
-          className={`space-y-2 rounded-xl border p-4 ${
+          className={`animate-fade-up space-y-3 rounded-2xl border-2 p-4 ${
             evaluation.passed
               ? "border-emerald-300 bg-emerald-50"
               : "border-orange-300 bg-orange-50"
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-bold text-slate-900">
+            <p className="text-base font-extrabold text-stone-900">
+              {evaluation.passed ? "✅ " : "💡 "}
               {evaluation.feedbackTitle}
             </p>
-            <div className="flex gap-2 text-[11px] font-semibold">
-              <span className="rounded bg-white px-2 py-0.5 text-slate-700">
+            <div className="flex gap-2 text-xs font-bold">
+              <span className="rounded-full bg-white px-3 py-1 text-stone-700 shadow-2xs">
                 Meaning: {evaluation.contentScore}%
               </span>
-              <span className="rounded bg-white px-2 py-0.5 text-slate-700">
+              <span className="rounded-full bg-white px-3 py-1 text-stone-700 shadow-2xs">
                 Clarity: {evaluation.pronunciationScore}%
               </span>
             </div>
           </div>
 
-          <p className="text-sm text-slate-700">{evaluation.feedbackBody}</p>
+          <p className="text-sm font-medium text-stone-700">
+            {evaluation.feedbackBody}
+          </p>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
               onClick={handleAdvanceOrRetry}
-              className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+              className="rounded-xl border-b-2 border-stone-950 bg-stone-900 px-4 py-2 text-xs font-bold text-white hover:bg-stone-800"
             >
               {evaluation.passed
-                ? "Continue"
+                ? "Next →"
                 : attempt >= 3
-                  ? "Save as Weak & Move On"
+                  ? "Save for Tomorrow's Review & Continue →"
                   : "Try Again"}
             </button>
             {!evaluation.passed ? (
@@ -274,11 +296,11 @@ export function SpeakingTurnPanel({
                 type="button"
                 onClick={() => {
                   setEvaluation(null);
-                  setStatusNote("Mic reset — this retry won't count as a miss.");
+                  setStatusNote("Mic reset — try speaking again cleanly.");
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-100"
               >
-                My mic wasn&apos;t heard clearly
+                My mic didn&apos;t hear me properly
               </button>
             ) : null}
           </div>

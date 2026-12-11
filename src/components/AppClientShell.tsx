@@ -33,19 +33,23 @@ export function AppClientShell({ children }: AppClientShellProps) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#faf9f5] text-stone-900">
       <TopNav
         progress={progress}
         onToggleQuietMode={() =>
           updateProgress({ ...progress, quietMode: !progress.quietMode })
         }
       />
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
         {hydrated ? (
           children({ progress, updateProgress })
         ) : (
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500">
-            Loading your German workspace…
+          <div className="space-y-4">
+            <div className="h-44 animate-pulse rounded-3xl bg-stone-200/70" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="h-36 animate-pulse rounded-3xl bg-stone-200/60" />
+              <div className="h-36 animate-pulse rounded-3xl bg-stone-200/60" />
+            </div>
           </div>
         )}
       </main>

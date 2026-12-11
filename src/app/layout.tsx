@@ -3,9 +3,9 @@ import React from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "German with Sana — Zero to B2",
+  title: "German with Sana — Learn German Step by Step",
   description:
-    "Speak German from Lesson 1 with Sana. Complete CEFR A1 to B2 curriculum with zero third-party API keys.",
+    "A friendly, guided German course from complete beginner to fluent speaker with Sana.",
   manifest: "/manifest.webmanifest",
 };
 
@@ -16,7 +16,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-900">
+        {children}
+      </body>
     </html>
   );
 }

@@ -10,6 +10,13 @@ interface TopNavProps {
   onToggleQuietMode: () => void;
 }
 
+const LEVEL_NAMES: Record<string, string> = {
+  A1: "Beginner",
+  A2: "Elementary",
+  B1: "Intermediate",
+  B2: "Upper-Int.",
+};
+
 export function TopNav({ progress, onToggleQuietMode }: TopNavProps) {
   const pathname = usePathname();
   const dueCount = Object.values(progress.srsDeck).filter(
@@ -17,32 +24,46 @@ export function TopNav({ progress, onToggleQuietMode }: TopNavProps) {
   ).length;
 
   const links = [
-    { href: "/", label: "Path Map" },
-    { href: "/lesson/A1.S01.L01", label: "Lesson A1.1.1" },
-    { href: "/review", label: `Daily Review (${dueCount})` },
-    { href: "/placement", label: "Placement Test" },
+    { href: "/", label: "Learning Path", icon: "🗺️" },
+    { href: "/lesson/A1.S01.L01", label: "Lesson 1", icon: "🎧" },
+    {
+      href: "/review",
+      label: dueCount > 0 ? `Practice (${dueCount})` : "Practice",
+      icon: "🔁",
+    },
+    { href: "/placement", label: "Level Check", icon: "🧭" },
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2.5">
-          <img
-            src="/images/sana-portrait.jpg"
-            alt="Sana"
-            className="h-9 w-9 rounded-full border border-teal-700 object-cover"
-          />
+    <header className="sticky top-0 z-30 border-b border-stone-200/90 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Link href="/" className="group flex items-center gap-3">
+          <div className="relative">
+            <img
+              src="/images/sana-portrait.jpg"
+              alt="Sana"
+              className="h-10 w-10 rounded-full border-2 border-[#0d5c63] object-cover shadow-xs transition group-hover:scale-105"
+            />
+            <span
+              className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"
+              title="Sana is online"
+            />
+          </div>
           <div>
-            <p className="text-sm font-bold leading-tight text-slate-900">
+            <p className="text-sm font-extrabold tracking-tight text-stone-900">
               German with Sana
             </p>
-            <p className="text-[11px] text-slate-500">
-              Zero to B2 · {progress.currentLevel}
+            <p className="text-[11px] font-medium text-stone-500">
+              {LEVEL_NAMES[progress.currentLevel] ?? progress.currentLevel} (
+              {progress.currentLevel})
             </p>
           </div>
         </Link>
 
-        <nav className="flex flex-wrap items-center gap-1.5">
+        <nav
+          aria-label="Main navigation"
+          className="flex flex-wrap items-center gap-1 rounded-2xl bg-stone-100/90 p-1"
+        >
           {links.map((l) => {
             const active =
               l.href === "/"
@@ -52,36 +73,43 @@ export function TopNav({ progress, onToggleQuietMode }: TopNavProps) {
               <Link
                 key={l.href}
                 href={l.href}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                   active
-                    ? "bg-teal-700 text-white"
-                    : "text-slate-600 hover:bg-slate-100"
+                    ? "bg-[#0d5c63] text-white shadow-xs"
+                    : "text-stone-600 hover:bg-white hover:text-stone-900"
                 }`}
               >
-                {l.label}
+                <span aria-hidden="true">{l.icon}</span>
+                <span>{l.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2 text-xs font-semibold">
+        <div className="flex items-center gap-2 text-xs font-bold">
           <button
             type="button"
             onClick={onToggleQuietMode}
-            title="Defer mic speaking when commuting or in a quiet room"
-            className={`rounded-full border px-2.5 py-1 transition ${
+            title="Turn this on if you are in a quiet place and can't speak out loud right now"
+            className={`rounded-full border px-3 py-1.5 transition ${
               progress.quietMode
-                ? "border-amber-300 bg-amber-50 text-amber-800"
-                : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                ? "border-amber-300 bg-amber-50 text-amber-900"
+                : "border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
             }`}
           >
-            {progress.quietMode ? "Quiet Mode: ON" : "Mic Ready"}
+            {progress.quietMode ? "🤫 Quiet Mode" : "🎙️ Mic Ready"}
           </button>
-          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-900">
-            {progress.xp} XP
+          <span
+            title="Experience points earned"
+            className="rounded-full bg-amber-100 px-3 py-1.5 text-amber-900"
+          >
+            ⭐ {progress.xp}
           </span>
-          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-900">
-            {progress.streakDays}d streak
+          <span
+            title="Daily study streak"
+            className="hidden rounded-full bg-emerald-100 px-3 py-1.5 text-emerald-900 sm:inline-block"
+          >
+            🔥 {progress.streakDays}d
           </span>
         </div>
       </div>

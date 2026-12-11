@@ -13,23 +13,55 @@ interface SanaAvatarProps {
 
 const STATE_BADGE: Record<
   SanaAnimationState,
-  { label: string; color: string }
+  { label: string; color: string; dot: string }
 > = {
-  idle: { label: "Ready", color: "bg-slate-100 text-slate-700" },
-  talking: { label: "Speaking", color: "bg-teal-100 text-teal-800" },
-  listening: { label: "Listening…", color: "bg-emerald-100 text-emerald-800" },
-  thinking: { label: "Checking…", color: "bg-amber-100 text-amber-800" },
-  happy: { label: "Sehr gut!", color: "bg-green-100 text-green-800" },
-  try_again: { label: "Try again", color: "bg-orange-100 text-orange-800" },
-  celebrating: { label: "Perfekt!", color: "bg-indigo-100 text-indigo-800" },
-  pointing: { label: "Look here", color: "bg-sky-100 text-sky-800" },
+  idle: {
+    label: "Sana · Ready",
+    color: "bg-stone-100 text-stone-700 border-stone-200",
+    dot: "bg-emerald-500",
+  },
+  talking: {
+    label: "Sana is speaking…",
+    color: "bg-teal-50 text-teal-900 border-teal-200",
+    dot: "bg-teal-500 animate-ping",
+  },
+  listening: {
+    label: "Listening to you…",
+    color: "bg-emerald-50 text-emerald-900 border-emerald-300",
+    dot: "bg-emerald-500 animate-ping",
+  },
+  thinking: {
+    label: "Checking answer…",
+    color: "bg-amber-50 text-amber-900 border-amber-200",
+    dot: "bg-amber-500",
+  },
+  happy: {
+    label: "Great job!",
+    color: "bg-emerald-50 text-emerald-900 border-emerald-300",
+    dot: "bg-emerald-500",
+  },
+  try_again: {
+    label: "Almost — try once more",
+    color: "bg-orange-50 text-orange-900 border-orange-200",
+    dot: "bg-orange-500",
+  },
+  celebrating: {
+    label: "Perfekt! 🎉",
+    color: "bg-amber-50 text-amber-900 border-amber-300",
+    dot: "bg-amber-500",
+  },
+  pointing: {
+    label: "Look at this word",
+    color: "bg-sky-50 text-sky-900 border-sky-200",
+    dot: "bg-sky-500",
+  },
 };
 
 function renderMouth(viseme: VisemeShape, state: SanaAnimationState) {
   if (state === "happy" || state === "celebrating") {
     return (
       <path
-        d="M88 94 Q100 105 112 94 Z"
+        d="M88 94 Q100 106 112 94 Z"
         fill="#ffffff"
         stroke="#4a251d"
         strokeWidth="2"
@@ -134,25 +166,27 @@ export function SanaAvatar({
       ? "w-24 h-24"
       : size === "lg"
         ? "w-44 h-44"
-        : "w-32 h-32";
+        : "w-36 h-36";
 
   const isListening = state === "listening";
   const isCelebrating = state === "celebrating";
   const isPointing = state === "pointing";
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-3">
       <div
-        className={`relative rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200 border border-slate-200 shadow-sm p-2 transition-transform duration-300 ${
+        className={`relative rounded-3xl border border-stone-200 bg-gradient-to-b from-teal-50/70 via-white to-amber-50/50 p-3 shadow-sm transition-all duration-300 ${
           isCelebrating ? "scale-105 ring-4 ring-amber-300/60" : ""
         } ${isListening ? "ring-4 ring-emerald-400/50" : ""}`}
       >
         <svg
           viewBox="0 0 200 200"
-          className={dims}
+          className={`${dims} animate-sana-breathe`}
           role="img"
           aria-label={`Sana the German teacher (${badge.label})`}
         >
+          <circle cx="100" cy="100" r="90" fill="#eef6f6" />
+
           {/* Back hair */}
           <path
             d="M55 75 C52 38, 148 38, 145 75 L150 128 C145 135, 130 132, 128 124 L72 124 C70 132, 55 135, 50 128 Z"
@@ -162,25 +196,21 @@ export function SanaAvatar({
           {/* Teal Cardigan & Dark Patterned Blouse */}
           <path
             d="M46 196 L56 144 C60 132, 74 128, 86 128 L114 128 C126 128, 140 132, 144 144 L154 196 Z"
-            fill="#0f5c64"
+            fill="#0d5c63"
           />
           <path d="M84 128 L116 128 L112 196 L88 196 Z" fill="#4e3b32" />
-          {/* Leaf motifs on blouse */}
           <circle cx="96" cy="148" r="2.2" fill="#d9a441" />
           <circle cx="105" cy="158" r="2.2" fill="#d9a441" />
           <circle cx="95" cy="170" r="2.2" fill="#d9a441" />
           <circle cx="104" cy="182" r="2.2" fill="#d9a441" />
 
-          {/* Pointing arm when pointing or celebrating */}
+          {/* Pointing / Celebrating gesture */}
           {isPointing || isCelebrating ? (
-            <path
-              d="M56 150 L24 124 L31 118 L64 139 Z"
-              fill="#0f5c64"
-            />
+            <>
+              <path d="M56 150 L24 124 L31 118 L64 139 Z" fill="#0d5c63" />
+              <circle cx="24" cy="120" r="7" fill="#d98b5f" />
+            </>
           ) : null}
-          {(isPointing || isCelebrating) && (
-            <circle cx="24" cy="120" r="7" fill="#d98b5f" />
-          )}
 
           {/* Neck */}
           <rect x="89" y="106" width="22" height="26" rx="8" fill="#d98b5f" />
@@ -222,11 +252,13 @@ export function SanaAvatar({
             fill="none"
           />
 
-          {/* Eyes */}
-          <ellipse cx="85" cy="75" rx="4.5" ry="4" fill="#231919" />
-          <ellipse cx="115" cy="75" rx="4.5" ry="4" fill="#231919" />
-          <circle cx="86.5" cy="73.5" r="1.4" fill="#ffffff" />
-          <circle cx="116.5" cy="73.5" r="1.4" fill="#ffffff" />
+          {/* Eyes with natural blink */}
+          <g className="animate-sana-blink">
+            <ellipse cx="85" cy="75" rx="4.5" ry="4" fill="#231919" />
+            <ellipse cx="115" cy="75" rx="4.5" ry="4" fill="#231919" />
+            <circle cx="86.5" cy="73.5" r="1.4" fill="#ffffff" />
+            <circle cx="116.5" cy="73.5" r="1.4" fill="#ffffff" />
+          </g>
 
           {/* Glasses */}
           <rect
@@ -288,18 +320,19 @@ export function SanaAvatar({
           />
           <ellipse cx="107" cy="102" rx="4.5" ry="3" fill="#222c33" />
         </svg>
+      </div>
 
-        <span
-          className={`absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${badge.color}`}
-        >
-          {badge.label}
-        </span>
+      <div
+        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-bold shadow-xs ${badge.color}`}
+      >
+        <span className={`h-2 w-2 rounded-full ${badge.dot}`} />
+        <span>{badge.label}</span>
       </div>
 
       {caption ? (
-        <p className="mt-2 max-w-xs text-center text-xs font-medium text-slate-600">
-          {caption}
-        </p>
+        <div className="relative w-full rounded-2xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-center text-xs font-medium leading-relaxed text-stone-700">
+          &ldquo;{caption}&rdquo;
+        </div>
       ) : null}
     </div>
   );

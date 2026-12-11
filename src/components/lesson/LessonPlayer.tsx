@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useMemo, useState } from "react";
 import { ExamRunner } from "@/components/exam/ExamRunner";
 import { GenderColoredText } from "@/components/lesson/GenderColoredText";
@@ -25,15 +26,60 @@ interface LessonPlayerProps {
   onUpdateProgress: (next: UserProgress) => void;
 }
 
-const STEPS: Array<{ id: LessonStepId; label: string; min: number }> = [
-  { id: "warmup", label: "1. Warm-up", min: 2 },
-  { id: "goal", label: "2. Goal", min: 1 },
-  { id: "listen", label: "3. Listen", min: 4 },
-  { id: "see", label: "4. See", min: 4 },
-  { id: "understand", label: "5. Understand", min: 3 },
-  { id: "practise", label: "6. Practise", min: 6 },
-  { id: "speak", label: "7. Speak", min: 4 },
-  { id: "exam", label: "8. Exam", min: 5 },
+const STEPS: Array<{
+  id: LessonStepId;
+  shortTitle: string;
+  helperTitle: string;
+  helperDesc: string;
+}> = [
+  {
+    id: "warmup",
+    shortTitle: "Warm-up",
+    helperTitle: "Quick Warm-up",
+    helperDesc: "Let's quickly refresh 3 words before learning anything new.",
+  },
+  {
+    id: "goal",
+    shortTitle: "Goal",
+    helperTitle: "Today's Goal",
+    helperDesc: "Meet Sana and see what you'll be able to say in 20 minutes.",
+  },
+  {
+    id: "listen",
+    shortTitle: "Listen",
+    helperTitle: "Listen to How German Sounds",
+    helperDesc: "Play each phrase slowly first, then at natural speed.",
+  },
+  {
+    id: "see",
+    shortTitle: "See Words",
+    helperTitle: "Tap Words to Hear & See Meanings",
+    helperDesc: "Tap any word to hear it clearly and spot noun colors.",
+  },
+  {
+    id: "understand",
+    shortTitle: "Quick Tip",
+    helperTitle: "One Simple Pattern",
+    helperDesc: "No heavy grammar — just one 30-second tip with 2 examples.",
+  },
+  {
+    id: "practise",
+    shortTitle: "Practise",
+    helperTitle: "Try It Yourself",
+    helperDesc: "Short listening, typing, and sentence-building exercises.",
+  },
+  {
+    id: "speak",
+    shortTitle: "Speak",
+    helperTitle: "Speak Out Loud with Sana",
+    helperDesc: "Repeat after Sana, answer her question, and say goodbye.",
+  },
+  {
+    id: "exam",
+    shortTitle: "Quiz",
+    helperTitle: "Quick 10-Question Lesson Check",
+    helperDesc: "Score 8/10 to unlock your next lesson!",
+  },
 ];
 
 export function LessonPlayer({
@@ -62,13 +108,17 @@ export function LessonPlayer({
   const [practiceIdx, setPracticeIdx] = useState(0);
   const [gapInput, setGapInput] = useState("");
   const [builtTiles, setBuiltTiles] = useState<string[]>([]);
-  const [practiceFeedback, setPracticeFeedback] = useState<string | null>(null);
+  const [practiceFeedback, setPracticeFeedback] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
 
   // Speaking step state
   const [speakIdx, setSpeakIdx] = useState(0);
   const [speakingCompleted, setSpeakingCompleted] = useState(false);
 
   const currentStep = STEPS[stepIndex];
+  const progressPct = Math.round(((stepIndex + 1) / STEPS.length) * 100);
 
   const handleSanaState = (
     nextState: SanaAnimationState,
@@ -89,6 +139,13 @@ export function LessonPlayer({
   const goNextStep = () => {
     if (stepIndex + 1 < STEPS.length) {
       setStepIndex((i) => i + 1);
+      handleSanaState("idle", "rest");
+    }
+  };
+
+  const goPrevStep = () => {
+    if (stepIndex > 0) {
+      setStepIndex((i) => i - 1);
       handleSanaState("idle", "rest");
     }
   };
@@ -132,112 +189,142 @@ export function LessonPlayer({
 
   return (
     <div className="space-y-6">
-      {/* Step progress bar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
-              {lesson.level} · Stage {lesson.stageNumber} · Lesson{" "}
-              {lesson.lessonNumber}
-            </p>
-            <h1 className="text-xl font-bold text-slate-900">{lesson.title}</h1>
+      {/* Clean Guided Top Bar */}
+      <div className="rounded-3xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-100"
+            >
+              ← Path
+            </Link>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#0d5c63]">
+                Unit {lesson.stageNumber} · Lesson {lesson.lessonNumber}
+              </p>
+              <h1 className="text-lg font-extrabold text-stone-900 sm:text-xl">
+                {lesson.title}
+              </h1>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-              Name:
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-stone-600">
+              <span>Your name:</span>
               <input
                 type="text"
                 value={progress.learnerName}
                 onChange={(e) =>
                   onUpdateProgress({ ...progress, learnerName: e.target.value })
                 }
-                className="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-900"
+                className="w-20 rounded-lg bg-white px-2 py-0.5 text-xs font-bold text-stone-900 focus:outline-none"
               />
             </label>
             <button
               type="button"
               onClick={() => setShowEnglish((s) => !s)}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-100"
             >
-              EN Subtitles: {showEnglish ? "ON" : "OFF"}
+              {showEnglish ? "🇬🇧 English Help: ON" : "🇬🇧 English Help: OFF"}
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
-          {STEPS.map((s, idx) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setStepIndex(idx)}
-              className={`rounded-lg px-2 py-1.5 text-left text-[11px] font-semibold transition ${
-                idx === stepIndex
-                  ? "bg-teal-700 text-white"
-                  : idx < stepIndex
-                    ? "bg-emerald-100 text-emerald-900"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <div>{s.label}</div>
-              <div className="opacity-75">{s.min}m</div>
-            </button>
-          ))}
+        {/* Sleek Segmented Progress Bar */}
+        <div className="mt-4 space-y-2">
+          <div className="flex items-center justify-between text-xs font-bold text-stone-500">
+            <span className="text-[#0d5c63]">
+              Step {stepIndex + 1} of {STEPS.length}: {currentStep.shortTitle}
+            </span>
+            <span>{progressPct}% complete</span>
+          </div>
+          <div className="grid grid-cols-8 gap-1.5">
+            {STEPS.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                title={`Jump to ${s.shortTitle}`}
+                onClick={() => setStepIndex(idx)}
+                className={`h-2.5 rounded-full transition-all ${
+                  idx < stepIndex
+                    ? "bg-emerald-500 hover:bg-emerald-600"
+                    : idx === stepIndex
+                      ? "bg-[#0d5c63]"
+                      : "bg-stone-200 hover:bg-stone-300"
+                }`}
+                aria-label={`Step ${idx + 1}: ${s.shortTitle}`}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Main layout: Sana stage + Step workspace */}
-      <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-        <aside className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      {/* Main Stage: Sana + Focused Activity */}
+      <div className="grid gap-6 md:grid-cols-[260px_1fr]">
+        <aside className="flex flex-col items-center justify-between rounded-3xl border border-stone-200 bg-white p-5 shadow-xs">
           <SanaAvatar
             state={sanaState}
             viseme={viseme}
-            caption={
-              currentStep.id === "goal"
-                ? lesson.canDoGoal
-                : `Sana (${lesson.sanaMix.en}% EN / ${lesson.sanaMix.de}% DE)`
-            }
+            caption={currentStep.helperDesc}
           />
-          <button
-            type="button"
-            onClick={() => playSanaAudio(lesson.sanaIntroDe, "de")}
-            className="mt-4 w-full rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 hover:bg-teal-100"
-          >
-            Hear Sana&apos;s Greeting
-          </button>
+          <div className="mt-4 w-full space-y-2">
+            <button
+              type="button"
+              onClick={() => playSanaAudio(lesson.sanaIntroDe, "de")}
+              className="w-full rounded-xl border border-teal-200 bg-teal-50 px-3 py-2.5 text-xs font-bold text-teal-900 hover:bg-teal-100"
+            >
+              🔊 Hear Sana&apos;s Greeting
+            </button>
+            {stepIndex > 0 ? (
+              <button
+                type="button"
+                onClick={goPrevStep}
+                className="w-full rounded-xl px-3 py-1.5 text-xs font-semibold text-stone-500 hover:bg-stone-100"
+              >
+                ← Back to previous step
+              </button>
+            ) : null}
+          </div>
         </aside>
 
         <section className="space-y-4">
           {/* 1. Warm-up */}
           {currentStep.id === "warmup" && (
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <h2 className="text-lg font-bold text-slate-900">
-                1. Warm-up: 3 Quick Review Questions
-              </h2>
-              <p className="text-sm text-slate-600">
-                Spaced repetition keeps earlier phrases fresh before learning
-                something new.
-              </p>
+            <div className="animate-fade-up space-y-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <div>
+                <h2 className="text-xl font-extrabold text-stone-900">
+                  {currentStep.helperTitle}
+                </h2>
+                <p className="mt-1 text-sm text-stone-600">
+                  Tap <strong>Hear</strong> to listen, then click{" "}
+                  <strong>Got it!</strong> when you recognize the phrase.
+                </p>
+              </div>
+
               <div className="space-y-3">
                 {warmupCards.map((card) => (
                   <div
                     key={card.itemId}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-stone-50/70 p-4"
                   >
                     <div>
-                      <p className="text-base font-bold text-slate-900">
+                      <p className="text-lg font-extrabold text-stone-900">
                         {card.german}
                       </p>
                       {showEnglish ? (
-                        <p className="text-xs text-slate-600">{card.english}</p>
+                        <p className="text-xs font-medium text-stone-500">
+                          {card.english}
+                        </p>
                       ) : null}
                     </div>
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => playSanaAudio(card.german, "de")}
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700"
+                        className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 hover:bg-stone-100"
                       >
-                        Hear
+                        🔊 Hear
                       </button>
                       <button
                         type="button"
@@ -254,59 +341,60 @@ export function LessonPlayer({
                           setWarmupDone((d) => ({ ...d, [card.itemId]: true }));
                           handleSanaState("happy", "rest");
                         }}
-                        className={`rounded-lg px-3 py-1 text-xs font-bold ${
+                        className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
                           warmupDone[card.itemId]
                             ? "bg-emerald-600 text-white"
-                            : "bg-teal-700 text-white hover:bg-teal-800"
+                            : "bg-[#0d5c63] text-white hover:bg-[#09454a]"
                         }`}
                       >
-                        {warmupDone[card.itemId] ? "Reviewed ✓" : "I know this"}
+                        {warmupDone[card.itemId] ? "Reviewed ✓" : "Got it!"}
                       </button>
                     </div>
                   </div>
                 ))}
               </div>
+
               <button
                 type="button"
                 onClick={goNextStep}
-                className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
+                className="w-full rounded-2xl border-b-4 border-[#083c41] bg-[#0d5c63] px-6 py-3.5 text-sm font-extrabold text-white hover:bg-[#09454a] sm:w-auto"
               >
-                Next: Today&apos;s Goal →
+                Continue to Today&apos;s Goal →
               </button>
             </div>
           )}
 
           {/* 2. Goal */}
           {currentStep.id === "goal" && (
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <p className="text-xs font-bold uppercase tracking-wide text-teal-700">
-                2. One Small Goal
-              </p>
-              <h2 className="text-2xl font-bold text-slate-900">
+            <div className="animate-fade-up space-y-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
+                🎯 Today&apos;s Goal
+              </span>
+              <h2 className="text-2xl font-extrabold text-stone-900">
                 {lesson.canDoGoal}
               </h2>
-              <div className="rounded-xl bg-teal-50 p-4">
-                <p className="text-base font-bold text-teal-950">
-                  {lesson.sanaIntroDe}
+              <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-5">
+                <p className="text-lg font-extrabold text-teal-950">
+                  &ldquo;{lesson.sanaIntroDe}&rdquo;
                 </p>
                 {showEnglish ? (
-                  <p className="mt-1 text-sm text-teal-800">
+                  <p className="mt-1.5 text-sm font-medium text-teal-800">
                     {lesson.sanaIntroEn}
                   </p>
                 ) : null}
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={() => playSanaAudio(lesson.sanaIntroDe, "de")}
-                  className="rounded-xl border border-teal-300 bg-white px-4 py-2 text-sm font-semibold text-teal-800"
+                  className="rounded-2xl border border-teal-300 bg-white px-5 py-3 text-sm font-bold text-teal-900 hover:bg-teal-50"
                 >
-                  Listen to Sana
+                  🔊 Listen to Sana
                 </button>
                 <button
                   type="button"
                   onClick={goNextStep}
-                  className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-bold text-white hover:bg-slate-800"
+                  className="rounded-2xl border-b-4 border-[#083c41] bg-[#0d5c63] px-6 py-3 text-sm font-extrabold text-white hover:bg-[#09454a]"
                 >
                   Start Listening →
                 </button>
@@ -316,41 +404,50 @@ export function LessonPlayer({
 
           {/* 3. Listen + Sound Lab */}
           {currentStep.id === "listen" && (
-            <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <h2 className="text-lg font-bold text-slate-900">
-                3. Listen: Slow & Natural Speed
-              </h2>
-              <div className="space-y-2.5">
+            <div className="animate-fade-up space-y-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <div>
+                <h2 className="text-xl font-extrabold text-stone-900">
+                  {currentStep.helperTitle}
+                </h2>
+                <p className="mt-1 text-sm text-stone-600">
+                  Use <strong>🐢 Slow</strong> first if German sounds fast, then
+                  try <strong>🔊 Normal</strong>.
+                </p>
+              </div>
+
+              <div className="space-y-3">
                 {lesson.phrases.map((p) => (
                   <div
                     key={p.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-stone-50/60 p-4"
                   >
                     <div>
-                      <p className="text-base font-bold text-slate-900">
+                      <p className="text-lg font-extrabold text-stone-900">
                         {p.german}
                       </p>
                       {showEnglish ? (
-                        <p className="text-xs text-slate-600">{p.english}</p>
+                        <p className="text-sm font-medium text-stone-600">
+                          {p.english}
+                        </p>
                       ) : null}
-                      <p className="mt-0.5 text-[11px] text-teal-700">
-                        Tip: {p.soundTip}
+                      <p className="mt-1 text-xs font-medium text-[#0d5c63]">
+                        💡 {p.soundTip}
                       </p>
                     </div>
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => playSanaAudio(p.german, "de", 0.72)}
-                        className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 hover:bg-stone-100"
                       >
-                        0.75× Slow
+                        🐢 Slow
                       </button>
                       <button
                         type="button"
                         onClick={() => playSanaAudio(p.german, "de", 1.0)}
-                        className="rounded-lg bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800"
+                        className="rounded-xl bg-[#0d5c63] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#09454a]"
                       >
-                        1.0× Natural
+                        🔊 Normal
                       </button>
                     </div>
                   </div>
@@ -358,28 +455,28 @@ export function LessonPlayer({
               </div>
 
               {/* Sound lab */}
-              <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4">
-                <p className="text-sm font-bold text-indigo-950">
-                  {lesson.soundLab.title}
+              <div className="space-y-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5">
+                <p className="text-sm font-extrabold text-indigo-950">
+                  🎧 {lesson.soundLab.title}
                 </p>
-                <p className="text-xs text-indigo-800">
+                <p className="text-xs font-medium text-indigo-900">
                   {lesson.soundLab.ruleShort}
                 </p>
                 {lesson.soundLab.items.map((sl) => (
                   <div
                     key={sl.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white p-3"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3.5 shadow-2xs"
                   >
-                    <span className="text-xs font-semibold text-slate-800">
+                    <span className="text-xs font-bold text-stone-800">
                       {sl.prompt}
                     </span>
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => playSanaAudio(sl.audioText, "de", 0.8)}
-                        className="rounded border border-slate-300 px-2 py-1 text-xs font-semibold"
+                        className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-50"
                       >
-                        Play
+                        🔊 Play
                       </button>
                       {(["ei", "ie"] as const).map((choice) => (
                         <button
@@ -390,14 +487,14 @@ export function LessonPlayer({
                             setSoundLabAnswers((a) => ({ ...a, [sl.id]: ok }));
                             handleSanaState(ok ? "happy" : "try_again", "rest");
                           }}
-                          className="rounded bg-indigo-600 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-700"
+                          className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-indigo-700"
                         >
                           {choice}
                         </button>
                       ))}
                       {soundLabAnswers[sl.id] !== undefined ? (
-                        <span className="text-xs font-bold">
-                          {soundLabAnswers[sl.id] ? "✓" : `Hint: ${sl.hint}`}
+                        <span className="text-xs font-extrabold text-stone-800">
+                          {soundLabAnswers[sl.id] ? "✅ Yes!" : `💡 ${sl.hint}`}
                         </span>
                       ) : null}
                     </div>
@@ -408,32 +505,38 @@ export function LessonPlayer({
               <button
                 type="button"
                 onClick={goNextStep}
-                className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-bold text-white hover:bg-slate-800"
+                className="rounded-2xl border-b-4 border-[#083c41] bg-[#0d5c63] px-6 py-3 text-sm font-extrabold text-white hover:bg-[#09454a]"
               >
-                Next: See & Tap Words →
+                Next: Tap &amp; Explore Words →
               </button>
             </div>
           )}
 
           {/* 4. See */}
           {currentStep.id === "see" && (
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="animate-fade-up space-y-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  4. See: Tap Any Word to Hear & Check Gender
+                <h2 className="text-xl font-extrabold text-stone-900">
+                  {currentStep.helperTitle}
                 </h2>
-                <p className="text-xs text-slate-600">
-                  Nouns are color-coded:{" "}
-                  <span className="font-bold text-blue-700">der (blue)</span>,{" "}
-                  <span className="font-bold text-red-700">die (red)</span>,{" "}
-                  <span className="font-bold text-emerald-700">das (green)</span>.
-                </p>
+                <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold">
+                  <span className="rounded-full bg-blue-50 px-3 py-1 text-blue-800">
+                    Blue = der (masculine)
+                  </span>
+                  <span className="rounded-full bg-rose-50 px-3 py-1 text-rose-800">
+                    Red = die (feminine)
+                  </span>
+                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800">
+                    Green = das (neutral)
+                  </span>
+                </div>
               </div>
-              <div className="space-y-4">
+
+              <div className="space-y-3">
                 {lesson.phrases.map((p) => (
                   <div
                     key={p.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50 p-3"
+                    className="rounded-2xl border border-stone-200 bg-stone-50/60 p-4"
                   >
                     <GenderColoredText
                       tokens={p.tokens}
@@ -443,50 +546,55 @@ export function LessonPlayer({
                       }}
                     />
                     {showEnglish ? (
-                      <p className="mt-2 text-xs text-slate-600">
-                        Full phrase: {p.english}
+                      <p className="mt-2 text-xs font-semibold text-stone-500">
+                        Full phrase: &ldquo;{p.english}&rdquo;
                       </p>
                     ) : null}
                   </div>
                 ))}
               </div>
+
               <button
                 type="button"
                 onClick={goNextStep}
-                className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-bold text-white hover:bg-slate-800"
+                className="rounded-2xl border-b-4 border-[#083c41] bg-[#0d5c63] px-6 py-3 text-sm font-extrabold text-white hover:bg-[#09454a]"
               >
-                Next: Understand the Rule →
+                Next: See the Simple Rule →
               </button>
             </div>
           )}
 
           {/* 5. Understand */}
           {currentStep.id === "understand" && (
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <p className="text-xs font-bold uppercase tracking-wide text-teal-700">
-                5. Understand (Under 60 Words)
-              </p>
-              <h2 className="text-xl font-bold text-slate-900">
+            <div className="animate-fade-up space-y-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+              <span className="inline-block rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-900">
+                💡 Quick Grammar Tip (30 sec)
+              </span>
+              <h2 className="text-2xl font-extrabold text-stone-900">
                 {lesson.understandTip.title}
               </h2>
-              <p className="text-sm leading-relaxed text-slate-700">
+              <p className="text-base leading-relaxed text-stone-700">
                 {lesson.understandTip.explanation}
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 {lesson.understandTip.examples.map((ex) => (
                   <div
                     key={ex.de}
-                    className="rounded-xl border border-teal-200 bg-teal-50 p-3"
+                    className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4"
                   >
-                    <p className="font-bold text-teal-950">{ex.de}</p>
-                    <p className="text-xs text-teal-800">{ex.en}</p>
+                    <p className="text-lg font-extrabold text-teal-950">
+                      {ex.de}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-teal-800">
+                      {ex.en}
+                    </p>
                   </div>
                 ))}
               </div>
               <button
                 type="button"
                 onClick={goNextStep}
-                className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-bold text-white hover:bg-slate-800"
+                className="rounded-2xl border-b-4 border-[#083c41] bg-[#0d5c63] px-6 py-3 text-sm font-extrabold text-white hover:bg-[#09454a]"
               >
                 Next: Interactive Practice →
               </button>
@@ -495,18 +603,29 @@ export function LessonPlayer({
 
           {/* 6. Practise */}
           {currentStep.id === "practise" && currentPractice && (
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="animate-fade-up space-y-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-slate-900">
-                  6. Practise ({practiceIdx + 1}/
-                  {lesson.practiceQuestions.length})
-                </h2>
+                <span className="text-xs font-bold uppercase tracking-wide text-[#0d5c63]">
+                  Practice {practiceIdx + 1} of{" "}
+                  {lesson.practiceQuestions.length}
+                </span>
+                <div className="flex gap-1.5">
+                  {lesson.practiceQuestions.map((q, idx) => (
+                    <span
+                      key={q.id}
+                      className={`h-2 w-6 rounded-full ${
+                        idx <= practiceIdx ? "bg-[#0d5c63]" : "bg-stone-200"
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
-              <p className="text-base font-semibold text-slate-900">
+
+              <p className="text-xl font-extrabold text-stone-900">
                 {currentPractice.promptEn}
               </p>
               {currentPractice.promptDe ? (
-                <p className="text-lg font-bold text-teal-800">
+                <p className="rounded-2xl bg-teal-50 px-4 py-3 text-xl font-extrabold text-[#0d5c63]">
                   {currentPractice.promptDe}
                 </p>
               ) : null}
@@ -517,14 +636,14 @@ export function LessonPlayer({
                   onClick={() =>
                     playSanaAudio(currentPractice.audioText!, "de", 0.9)
                   }
-                  className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-xs font-bold text-teal-800"
+                  className="rounded-2xl border border-teal-300 border-b-2 bg-teal-50 px-5 py-3 text-sm font-extrabold text-teal-900 hover:bg-teal-100"
                 >
-                  Play Audio
+                  🔊 Play Sana&apos;s Audio
                 </button>
               ) : null}
 
               {currentPractice.options ? (
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-3">
                   {currentPractice.options.map((opt) => (
                     <button
                       key={opt}
@@ -532,13 +651,14 @@ export function LessonPlayer({
                       onClick={() => {
                         const ok = opt === currentPractice.correctAnswer;
                         handleSanaState(ok ? "happy" : "try_again", "rest");
-                        setPracticeFeedback(
-                          ok
+                        setPracticeFeedback({
+                          ok,
+                          text: ok
                             ? "Richtig! Sehr gut!"
-                            : `Not quite — expected "${currentPractice.correctAnswer}".`,
-                        );
+                            : `Not quite — the right match is "${currentPractice.correctAnswer}".`,
+                        });
                       }}
-                      className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 hover:border-teal-600 hover:bg-teal-50"
+                      className="rounded-2xl border-2 border-stone-200 border-b-4 bg-stone-50/70 px-4 py-4 text-sm font-bold text-stone-800 transition hover:border-[#0d5c63] hover:bg-teal-50/60 active:translate-y-0.5"
                     >
                       {opt}
                     </button>
@@ -547,14 +667,14 @@ export function LessonPlayer({
               ) : null}
 
               {currentPractice.kind === "fill_gap" ? (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={gapInput}
                       onChange={(e) => setGapInput(e.target.value)}
-                      placeholder="Type the missing word…"
-                      className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                      placeholder="Type the missing German word…"
+                      className="flex-1 rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-medium"
                     />
                     <button
                       type="button"
@@ -567,13 +687,14 @@ export function LessonPlayer({
                           (t) => normalizeGermanText(t) === norm,
                         );
                         handleSanaState(ok ? "happy" : "try_again", "rest");
-                        setPracticeFeedback(
-                          ok
-                            ? "Richtig! Great spelling with ß!"
+                        setPracticeFeedback({
+                          ok,
+                          text: ok
+                            ? "Richtig! Great spelling!"
                             : `Expected "${currentPractice.correctAnswer}".`,
-                        );
+                        });
                       }}
-                      className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white"
+                      className="rounded-xl border-b-2 border-stone-950 bg-stone-900 px-5 py-2.5 text-sm font-bold text-white"
                     >
                       Check
                     </button>
@@ -587,12 +708,12 @@ export function LessonPlayer({
               {currentPractice.kind === "word_order" &&
               currentPractice.tiles ? (
                 <div className="space-y-3">
-                  <div className="min-h-11 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-2.5 text-sm font-bold text-teal-900">
+                  <div className="min-h-12 rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 p-3 text-base font-extrabold text-[#0d5c63]">
                     {builtTiles.length > 0
                       ? builtTiles.join(" ")
-                      : "Tap words below in order…"}
+                      : "Tap the word tiles below in order…"}
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {currentPractice.tiles.map((tile) => (
                       <button
                         key={tile}
@@ -602,7 +723,7 @@ export function LessonPlayer({
                             b.includes(tile) ? b : [...b, tile],
                           )
                         }
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold hover:bg-teal-50"
+                        className="rounded-xl border border-stone-300 border-b-2 bg-white px-4 py-2 text-sm font-bold text-stone-900 hover:bg-teal-50"
                       >
                         {tile}
                       </button>
@@ -610,9 +731,9 @@ export function LessonPlayer({
                     <button
                       type="button"
                       onClick={() => setBuiltTiles([])}
-                      className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100"
+                      className="rounded-xl px-3 py-2 text-xs font-bold text-stone-500 hover:bg-stone-100"
                     >
-                      Reset
+                      Clear
                     </button>
                     <button
                       type="button"
@@ -621,13 +742,14 @@ export function LessonPlayer({
                           builtTiles.join(" ") ===
                           currentPractice.correctAnswer;
                         handleSanaState(ok ? "happy" : "try_again", "rest");
-                        setPracticeFeedback(
-                          ok
+                        setPracticeFeedback({
+                          ok,
+                          text: ok
                             ? "Perfekt! Verb is in position 2!"
-                            : `Try: "${currentPractice.correctAnswer}"`,
-                        );
+                            : `Correct order: "${currentPractice.correctAnswer}"`,
+                        });
                       }}
-                      className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white"
+                      className="rounded-xl border-b-2 border-stone-950 bg-stone-900 px-4 py-2 text-xs font-bold text-white"
                     >
                       Check Order
                     </button>
@@ -636,8 +758,17 @@ export function LessonPlayer({
               ) : null}
 
               {practiceFeedback ? (
-                <div className="flex items-center justify-between rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-900">
-                  <span>{practiceFeedback}</span>
+                <div
+                  className={`animate-fade-up flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-bold ${
+                    practiceFeedback.ok
+                      ? "border-emerald-300 bg-emerald-50 text-emerald-950"
+                      : "border-orange-300 bg-orange-50 text-orange-950"
+                  }`}
+                >
+                  <span>
+                    {practiceFeedback.ok ? "✅ " : "💡 "}
+                    {practiceFeedback.text}
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
@@ -650,7 +781,7 @@ export function LessonPlayer({
                         goNextStep();
                       }
                     }}
-                    className="rounded-lg bg-teal-700 px-3 py-1 text-xs font-bold text-white"
+                    className="rounded-xl bg-[#0d5c63] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#09454a]"
                   >
                     Continue →
                   </button>
@@ -664,12 +795,24 @@ export function LessonPlayer({
             <div className="space-y-4">
               {!speakingCompleted && currentSpeakTurn ? (
                 <>
-                  <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-xs font-bold text-stone-600">
                     <span>
-                      7. Speak with Sana · Turn {speakIdx + 1} of{" "}
-                      {lesson.speakingTurns.length} (
-                      {currentSpeakTurn.stage.toUpperCase()})
+                      Speaking Turn {speakIdx + 1} of{" "}
+                      {lesson.speakingTurns.length} ·{" "}
+                      <span className="uppercase text-[#0d5c63]">
+                        {currentSpeakTurn.stage}
+                      </span>
                     </span>
+                    <div className="flex gap-1.5">
+                      {lesson.speakingTurns.map((t, idx) => (
+                        <span
+                          key={t.id}
+                          className={`h-2 w-6 rounded-full ${
+                            idx <= speakIdx ? "bg-[#0d5c63]" : "bg-stone-200"
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </div>
                   <SpeakingTurnPanel
                     promptDe={expandPattern(
@@ -721,20 +864,21 @@ export function LessonPlayer({
                   />
                 </>
               ) : (
-                <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
-                  <h2 className="text-lg font-bold text-emerald-950">
-                    Great speaking session! Ready for the 5-minute Lesson Exam?
+                <div className="animate-fade-up space-y-4 rounded-3xl border border-emerald-200 bg-emerald-50 p-6">
+                  <h2 className="text-xl font-extrabold text-emerald-950">
+                    🎉 Awesome speaking session!
                   </h2>
-                  <p className="text-sm text-emerald-800">
-                    Score at least 80% overall and 70% on speaking to unlock the
-                    next lesson.
+                  <p className="text-sm font-medium text-emerald-900">
+                    Now take the quick 10-question check (about 5 minutes).
+                    Score 80% overall and 70% on speaking to unlock the next
+                    lesson!
                   </p>
                   <button
                     type="button"
                     onClick={goNextStep}
-                    className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white"
+                    className="rounded-2xl border-b-4 border-[#083c41] bg-[#0d5c63] px-6 py-3 text-sm font-extrabold text-white hover:bg-[#09454a]"
                   >
-                    Start Lesson Exam →
+                    Start Quick Lesson Quiz →
                   </button>
                 </div>
               )}
